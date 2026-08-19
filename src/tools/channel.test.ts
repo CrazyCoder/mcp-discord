@@ -684,6 +684,52 @@ describe('Channel Handlers', () => {
       });
     });
 
+    it('should list each attachment with the url needed to download it', async () => {
+      // discord.js hands back Collections; only .map is used here.
+      const collection = (items: any[]) => {
+        const c = new Map(items.map((i, n) => [String(n), i]));
+        Object.defineProperty(c, 'map', {
+          value: (fn: (value: any) => any) => Array.from(c.values()).map(fn),
+          writable: true,
+          configurable: true
+        });
+        return c as any;
+      };
+
+      const message = {
+        id: 'msg1',
+        content: 'look at this',
+        author: { id: 'u1', username: 'someone', bot: false },
+        createdAt: new Date('2026-08-19T12:00:00Z'),
+        attachments: collection([{
+          id: 'att1',
+          name: 'screenshot.png',
+          url: 'https://cdn.discordapp.com/attachments/1/2/screenshot.png',
+          contentType: 'image/png',
+          size: 1024
+        }]),
+        embeds: [],
+        reference: null,
+        reactions: { cache: collection([]) }
+      };
+
+      mockContext.client.isReady.mockReturnValue(true);
+      mockContext.client.channels.fetch.mockResolvedValue(mockTextChannel);
+      mockTextChannel.messages.fetch.mockResolvedValue(collection([message]));
+
+      const result = await readMessagesHandler({ channelId: 'textChannelId', limit: 10 }, mockContext);
+
+      expect(result.isError).toBeUndefined();
+      const payload = JSON.parse(result.content[0].text);
+      expect(payload.messages[0].attachments).toEqual([{
+        id: 'att1',
+        name: 'screenshot.png',
+        url: 'https://cdn.discordapp.com/attachments/1/2/screenshot.png',
+        contentType: 'image/png',
+        size: 1024
+      }]);
+    });
+
     it('should handle Discord errors', async () => {
       const args = {
         channelId: 'textChannelId',

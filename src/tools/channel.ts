@@ -304,7 +304,15 @@ export async function readMessagesHandler(
         bot: msg.author.bot
       },
       timestamp: msg.createdAt,
-      attachments: msg.attachments.size,
+      // A bare count tells the caller an image exists but not how to fetch it, so list
+      // each attachment with the CDN url needed to download it.
+      attachments: msg.attachments.map(a => ({
+        id: a.id,
+        name: a.name,
+        url: a.url,
+        contentType: a.contentType,
+        size: a.size
+      })),
       embeds: msg.embeds.length,
       replyTo: msg.reference ? msg.reference.messageId : null,
       // Expose reactions populated by REST fetch (no Gateway intent required).

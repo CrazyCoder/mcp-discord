@@ -177,7 +177,6 @@ const config = {
 };
 
 const discord = createDiscordClient(config.DISCORD_TOKEN);
-const server = createMcpServer(discord);
 
 const app = express();
 app.use(express.json());
@@ -219,8 +218,10 @@ const mcpPostHandler = async (req: Request, res: Response) => {
                 }
             };
 
-            // Connect the transport to the MCP server before handling the request
-            await server.connect(transport);
+            // One McpServer per session: the SDK's Protocol allows a single transport per
+            // instance, so sharing one across sessions makes every connect after the first throw.
+            // The Discord client stays shared, keeping one gateway connection per token.
+            await createMcpServer(discord).connect(transport);
 
             await transport.handleRequest(req, res, req.body);
             return;
@@ -324,7 +325,7 @@ if (config.TRANSPORT.toLowerCase() === 'http') {
 } else {
     // Stdio transport
     const transport = new StdioServerTransport();
-    await server.connect(transport);
+    await createMcpServer(discord).connect(transport);
     process.stderr.write('MCP Stdio Server started. Awaiting messages...\n');
 
 }
