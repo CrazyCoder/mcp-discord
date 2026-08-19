@@ -16,6 +16,7 @@ import {
   CreateVoiceChannelSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 import { resolveSnowflakeOrDate } from "../utils/snowflake.js";
 
   // Category creation handler
@@ -25,12 +26,7 @@ export async function createCategoryHandler(
 ): Promise<ToolResponse> {
   const { guildId, name, position, reason } = CreateCategorySchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {
       return {
@@ -57,12 +53,7 @@ export async function editCategoryHandler(
 ): Promise<ToolResponse> {
   const { categoryId, name, position, reason } = EditCategorySchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const category = await context.client.channels.fetch(categoryId);
     if (!category || category.type !== ChannelType.GuildCategory) {
       return {
@@ -90,12 +81,7 @@ export async function deleteCategoryHandler(
 ): Promise<ToolResponse> {
   const { categoryId, reason } = DeleteCategorySchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const category = await context.client.channels.fetch(categoryId);
     if (!category || category.type !== ChannelType.GuildCategory) {
       return {
@@ -119,12 +105,7 @@ export async function createTextChannelHandler(
 ): Promise<ToolResponse> {
   const { guildId, channelName, topic, categoryId, reason } = CreateTextChannelSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {
@@ -162,12 +143,7 @@ export async function createForumChannelHandler(
 ): Promise<ToolResponse> {
   const { guildId, name, topic, categoryId, reason } = CreateForumChannelSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {
@@ -204,12 +180,7 @@ export async function editChannelHandler(
 ): Promise<ToolResponse> {
   const { channelId, name, topic, parentId, position, reason } = EditChannelSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel) {
@@ -252,12 +223,7 @@ export async function deleteChannelHandler(
 ): Promise<ToolResponse> {
   const { channelId, reason } = DeleteChannelSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel) {
@@ -296,12 +262,7 @@ export async function readMessagesHandler(
 ): Promise<ToolResponse> {
   const { channelId, limit, before, after, around } = ReadMessagesSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel) {
@@ -373,18 +334,6 @@ export async function readMessagesHandler(
   }
 }
 
-// Helper to resolve permission strings to bitfield
-function resolvePermissions(perms: string[]): bigint {
-  let bits = BigInt(0);
-  for (const perm of perms) {
-    const flag = PermissionsBitField.Flags[perm as keyof typeof PermissionsBitField.Flags];
-    if (flag !== undefined) {
-      bits |= flag;
-    }
-  }
-  return bits;
-}
-
 // Voice channel creation handler
 export async function createVoiceChannelHandler(
   args: unknown,
@@ -392,12 +341,7 @@ export async function createVoiceChannelHandler(
 ): Promise<ToolResponse> {
   const { guildId, channelName, categoryId, userLimit, reason } = CreateVoiceChannelSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {
       return {
@@ -431,7 +375,7 @@ async function resolveOverwritableChannel(
   channelId: string
 ): Promise<{ channel: GuildChannel } | { error: ToolResponse }> {
   if (!context.client.isReady()) {
-    return { error: { content: [{ type: "text", text: "Discord client not logged in." }], isError: true } };
+    return { error: notLoggedIn() };
   }
   const channel = await context.client.channels.fetch(channelId);
   if (!channel) {
@@ -453,9 +397,6 @@ export async function setChannelPermissionsHandler(
     const resolved = await resolveOverwritableChannel(context, channelId);
     if ('error' in resolved) return resolved.error;
     const { channel } = resolved;
-    const overwrite: any = { id: roleId };
-    if (allow && allow.length > 0) overwrite.allow = resolvePermissions(allow);
-    if (deny && deny.length > 0) overwrite.deny = resolvePermissions(deny);
     await channel.permissionOverwrites.edit(roleId, {
       ...(allow && allow.length > 0 ? Object.fromEntries(allow.map(p => [p, true])) : {}),
       ...(deny && deny.length > 0 ? Object.fromEntries(deny.map(p => [p, false])) : {})

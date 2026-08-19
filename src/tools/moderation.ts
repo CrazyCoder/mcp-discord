@@ -7,13 +7,7 @@ import {
   TimeoutMemberSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
-
-function notLoggedIn(): ToolResponse {
-  return {
-    content: [{ type: "text", text: "Discord client not logged in." }],
-    isError: true
-  };
-}
+import { notLoggedIn } from "./responses.js";
 
 // Discord ranks every moderation action: the bot needs the permission *and* a higher
 // top role than its target. Saying so beats relaying a bare 50013.

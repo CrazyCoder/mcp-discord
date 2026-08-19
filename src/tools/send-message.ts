@@ -1,17 +1,13 @@
 import { SendMessageSchema, EditMessageSchema } from '../schemas.js';
 import { ToolHandler } from './types.js';
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 
 export const sendMessageHandler: ToolHandler = async (args, { client }) => {
   const { channelId, message, replyToMessageId } = SendMessageSchema.parse(args);
   
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased()) {
@@ -74,12 +70,7 @@ export const editMessageHandler: ToolHandler = async (args, { client }) => {
   const { channelId, messageId, content } = EditMessageSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased()) {

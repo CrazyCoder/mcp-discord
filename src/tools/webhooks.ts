@@ -7,6 +7,7 @@ import {
   DeleteWebhookSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 
 // Create webhook handler
 export async function createWebhookHandler(
@@ -15,12 +16,7 @@ export async function createWebhookHandler(
 ): Promise<ToolResponse> {
   const { channelId, name, avatar, reason } = CreateWebhookSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased()) {
@@ -63,12 +59,7 @@ export async function sendWebhookMessageHandler(
 ): Promise<ToolResponse> {
   const { webhookId, webhookToken, content, username, avatarURL, threadId } = SendWebhookMessageSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const webhook = await context.client.fetchWebhook(webhookId, webhookToken);
     if (!webhook) {
@@ -104,12 +95,7 @@ export async function editWebhookHandler(
 ): Promise<ToolResponse> {
   const { webhookId, webhookToken, name, avatar, channelId, reason } = EditWebhookSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const webhook = await context.client.fetchWebhook(webhookId, webhookToken);
     if (!webhook) {
@@ -145,12 +131,7 @@ export async function deleteWebhookHandler(
 ): Promise<ToolResponse> {
   const { webhookId, webhookToken, reason } = DeleteWebhookSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const webhook = await context.client.fetchWebhook(webhookId, webhookToken);
     if (!webhook) {

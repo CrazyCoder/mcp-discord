@@ -2,6 +2,7 @@ import { ChannelType, ForumChannel } from 'discord.js';
 import { GetForumChannelsSchema, CreateForumPostSchema, GetForumPostSchema, ListForumThreadsSchema, ReplyToForumSchema, DeleteForumPostSchema, GetForumTagsSchema, SetForumTagsSchema, UpdateForumPostSchema } from '../schemas.js';
 import { ToolHandler } from './types.js';
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 
 // Resolve applied forum-tag IDs to { id, name } using the parent forum's available tags.
 type ResolvedForumTag = { id: string; name: string | null };
@@ -20,12 +21,7 @@ export const getForumChannelsHandler: ToolHandler = async (args, { client }) => 
   const { guildId } = GetForumChannelsSchema.parse(args);
   
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const guild = await client.guilds.fetch(guildId);
     if (!guild) {
@@ -66,12 +62,7 @@ export const createForumPostHandler: ToolHandler = async (args, { client }) => {
   const { forumChannelId, title, content, tags } = CreateForumPostSchema.parse(args);
   
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(forumChannelId);
     if (!channel || channel.type !== ChannelType.GuildForum) {
@@ -118,12 +109,7 @@ export const getForumPostHandler: ToolHandler = async (args, { client }) => {
   const { threadId } = GetForumPostSchema.parse(args);
   
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const thread = await client.channels.fetch(threadId);
     if (!thread || !(thread.isThread())) {
@@ -169,12 +155,7 @@ export const listForumThreadsHandler: ToolHandler = async (args, { client }) => 
   const { forumChannelId, includeArchived, limit } = ListForumThreadsSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(forumChannelId);
     if (!channel || channel.type !== ChannelType.GuildForum) {
@@ -265,12 +246,7 @@ export const replyToForumHandler: ToolHandler = async (args, { client }) => {
   const { threadId, message } = ReplyToForumSchema.parse(args);
   
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const thread = await client.channels.fetch(threadId);
     if (!thread || !(thread.isThread())) {
@@ -305,12 +281,7 @@ export const deleteForumPostHandler: ToolHandler = async (args, { client }) => {
   const { threadId, reason } = DeleteForumPostSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const thread = await client.channels.fetch(threadId);
     if (!thread || !thread.isThread()) {
@@ -338,12 +309,7 @@ export const getForumTagsHandler: ToolHandler = async (args, { client }) => {
   const { forumChannelId } = GetForumTagsSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(forumChannelId);
     if (!channel || channel.type !== ChannelType.GuildForum) {
@@ -373,12 +339,7 @@ export const setForumTagsHandler: ToolHandler = async (args, { client }) => {
   const { forumChannelId, tags } = SetForumTagsSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const channel = await client.channels.fetch(forumChannelId);
     if (!channel || channel.type !== ChannelType.GuildForum) {
@@ -412,12 +373,7 @@ export const updateForumPostHandler: ToolHandler = async (args, { client }) => {
   const { threadId, name, tags, archived, locked } = UpdateForumPostSchema.parse(args);
 
   try {
-    if (!client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!client.isReady()) return notLoggedIn();
 
     const thread = await client.channels.fetch(threadId);
     if (!thread || !thread.isThread()) {

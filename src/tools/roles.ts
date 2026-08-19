@@ -13,6 +13,7 @@ import {
   ListRoleMembersSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 
 // Shared member shape for every listing tool
 function formatMember(member: GuildMember) {
@@ -46,12 +47,7 @@ export async function listRolesHandler(
 ): Promise<ToolResponse> {
   const { guildId } = ListRolesSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const roles = await guild.roles.fetch();
     const formatted = roles
@@ -83,12 +79,7 @@ export async function createRoleHandler(
 ): Promise<ToolResponse> {
   const { guildId, name, color, hoist, mentionable, permissions, reason } = CreateRoleSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const options: any = { name };
     if (color) options.color = color;
@@ -114,12 +105,7 @@ export async function editRoleHandler(
 ): Promise<ToolResponse> {
   const { guildId, roleId, name, color, hoist, mentionable, permissions, position, reason } = EditRoleSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const role = await guild.roles.fetch(roleId);
     if (!role) {
@@ -154,12 +140,7 @@ export async function deleteRoleHandler(
 ): Promise<ToolResponse> {
   const { guildId, roleId, reason } = DeleteRoleSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const role = await guild.roles.fetch(roleId);
     if (!role) {
@@ -187,20 +168,9 @@ export async function assignRoleHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, roleId, reason } = AssignRoleSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const member = await guild.members.fetch(userId);
-    if (!member) {
-      return {
-        content: [{ type: "text", text: `Cannot find member with ID: ${userId}` }],
-        isError: true
-      };
-    }
     await member.roles.add(roleId, reason || "Role assigned via API");
     return {
       content: [{
@@ -219,20 +189,9 @@ export async function removeRoleHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, roleId, reason } = RemoveRoleSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const member = await guild.members.fetch(userId);
-    if (!member) {
-      return {
-        content: [{ type: "text", text: `Cannot find member with ID: ${userId}` }],
-        isError: true
-      };
-    }
     await member.roles.remove(roleId, reason || "Role removed via API");
     return {
       content: [{
@@ -251,12 +210,7 @@ export async function listMembersHandler(
 ): Promise<ToolResponse> {
   const { guildId, limit, after } = ListMembersSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const fetchOptions: { limit: number; after?: string } = { limit };
     if (after) fetchOptions.after = after;
@@ -279,20 +233,9 @@ export async function getMemberHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId } = GetMemberSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const member = await guild.members.fetch(userId);
-    if (!member) {
-      return {
-        content: [{ type: "text", text: `Cannot find member with ID: ${userId}` }],
-        isError: true
-      };
-    }
     const formatted = {
       ...formatMember(member),
       nickname: member.nickname,
@@ -315,12 +258,7 @@ export async function searchMembersHandler(
 ): Promise<ToolResponse> {
   const { guildId, query, limit } = SearchMembersSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const members = await guild.members.search({ query, limit });
     const formatted = members.map(formatMember);
@@ -341,12 +279,7 @@ export async function listRoleMembersHandler(
 ): Promise<ToolResponse> {
   const { guildId, roleId } = ListRoleMembersSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const role = await guild.roles.fetch(roleId);
     if (!role) {

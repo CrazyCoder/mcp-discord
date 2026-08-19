@@ -1,5 +1,6 @@
 import { ChannelType } from "discord.js";
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 import { GetServerInfoSchema, ListServersSchema, SearchMessagesSchema } from "../schemas.js";
 import { ToolContext, ToolResponse } from "./types.js";
 
@@ -11,12 +12,7 @@ export async function searchMessagesHandler(
 ): Promise<ToolResponse> {
   const { guildId, content, authorId, mentions, has, maxId, minId, channelId, pinned, authorType, sortBy, sortOrder, limit, offset } = SearchMessagesSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {
@@ -61,12 +57,7 @@ export async function listServersHandler(
 ): Promise<ToolResponse> {
   ListServersSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const guilds = await context.client.guilds.fetch();
 
@@ -97,12 +88,7 @@ export async function getServerInfoHandler(
 ): Promise<ToolResponse> {
   const { guildId } = GetServerInfoSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const guild = await context.client.guilds.fetch(guildId);
     if (!guild) {

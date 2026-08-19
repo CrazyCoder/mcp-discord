@@ -8,6 +8,7 @@ import {
   GetReactionUsersSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
+import { notLoggedIn } from "./responses.js";
 
 // Add reaction handler
 export async function addReactionHandler(
@@ -16,12 +17,7 @@ export async function addReactionHandler(
 ): Promise<ToolResponse> {
   const { channelId, messageId, emoji } = AddReactionSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased() || !('messages' in channel)) {
@@ -60,12 +56,7 @@ export async function addMultipleReactionsHandler(
 ): Promise<ToolResponse> {
   const { channelId, messageId, emojis } = AddMultipleReactionsSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased() || !('messages' in channel)) {
@@ -108,12 +99,7 @@ export async function removeReactionHandler(
 ): Promise<ToolResponse> {
   const { channelId, messageId, emoji, userId } = RemoveReactionSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased() || !('messages' in channel)) {
@@ -175,12 +161,7 @@ export async function getReactionUsersHandler(
 ): Promise<ToolResponse> {
   const { channelId, messageId, emoji, limit } = GetReactionUsersSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased() || !('messages' in channel)) {
@@ -250,12 +231,7 @@ export async function deleteMessageHandler(
 ): Promise<ToolResponse> {
   const { channelId, messageId, reason } = DeleteMessageSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
+    if (!context.client.isReady()) return notLoggedIn();
 
     const channel = await context.client.channels.fetch(channelId);
     if (!channel || !channel.isTextBased() || !('messages' in channel)) {

@@ -1,4 +1,5 @@
 import { toolList } from './toolList.js';
+import { toolHandlers } from './server.js';
 
 // Define types for the tool interface to satisfy TypeScript
 interface ToolInputSchema {
@@ -185,5 +186,17 @@ describe('toolList', () => {
     const names = toolList.map((tool: Tool) => tool.name);
     const uniqueNames = [...new Set(names)];
     expect(names.length).toBe(uniqueNames.length);
+  });
+});
+describe('dispatch table', () => {
+  test('every advertised tool has a handler', () => {
+    const missing = (toolList as Tool[]).map(t => t.name).filter(name => !(name in toolHandlers));
+    expect(missing).toEqual([]);
+  });
+
+  test('every handler is advertised in toolList', () => {
+    const advertised = new Set((toolList as Tool[]).map(t => t.name));
+    const orphaned = Object.keys(toolHandlers).filter(name => !advertised.has(name));
+    expect(orphaned).toEqual([]);
   });
 });

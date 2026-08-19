@@ -59,10 +59,65 @@ import {
   listServersHandler,
   searchMessagesHandler
 } from './tools/tools.js';
+import { ToolHandler } from './tools/types.js';
 import { MCPTransport } from './transport.js';
 import { info, error } from './logger.js';
 
 const CLIENT_STATE_LOG_INTERVAL_MS = 5 * 60 * 1000; // was 10_000
+
+// Every tool name maps to the handler that serves it.
+export const toolHandlers: Record<string, ToolHandler> = {
+  discord_create_category: createCategoryHandler,
+  discord_edit_category: editCategoryHandler,
+  discord_delete_category: deleteCategoryHandler,
+  discord_login: loginHandler,
+  discord_send: sendMessageHandler,
+  discord_get_forum_channels: getForumChannelsHandler,
+  discord_create_forum_post: createForumPostHandler,
+  discord_get_forum_post: getForumPostHandler,
+  discord_list_forum_threads: listForumThreadsHandler,
+  discord_reply_to_forum: replyToForumHandler,
+  discord_delete_forum_post: deleteForumPostHandler,
+  discord_get_forum_tags: getForumTagsHandler,
+  discord_set_forum_tags: setForumTagsHandler,
+  discord_update_forum_post: updateForumPostHandler,
+  discord_edit_message: editMessageHandler,
+  discord_create_text_channel: createTextChannelHandler,
+  discord_create_forum_channel: createForumChannelHandler,
+  discord_edit_channel: editChannelHandler,
+  discord_delete_channel: deleteChannelHandler,
+  discord_read_messages: readMessagesHandler,
+  discord_get_server_info: getServerInfoHandler,
+  discord_add_reaction: addReactionHandler,
+  discord_add_multiple_reactions: addMultipleReactionsHandler,
+  discord_remove_reaction: removeReactionHandler,
+  discord_get_reaction_users: getReactionUsersHandler,
+  discord_delete_message: deleteMessageHandler,
+  discord_create_webhook: createWebhookHandler,
+  discord_send_webhook_message: sendWebhookMessageHandler,
+  discord_edit_webhook: editWebhookHandler,
+  discord_delete_webhook: deleteWebhookHandler,
+  discord_list_servers: listServersHandler,
+  discord_search_messages: searchMessagesHandler,
+  discord_list_roles: listRolesHandler,
+  discord_create_role: createRoleHandler,
+  discord_edit_role: editRoleHandler,
+  discord_delete_role: deleteRoleHandler,
+  discord_assign_role: assignRoleHandler,
+  discord_remove_role: removeRoleHandler,
+  discord_list_members: listMembersHandler,
+  discord_get_member: getMemberHandler,
+  discord_create_voice_channel: createVoiceChannelHandler,
+  discord_set_channel_permissions: setChannelPermissionsHandler,
+  discord_remove_channel_permissions: removeChannelPermissionsHandler,
+  discord_get_channel_permissions: getChannelPermissionsHandler,
+  discord_search_members: searchMembersHandler,
+  discord_list_role_members: listRoleMembersHandler,
+  discord_kick_member: kickMemberHandler,
+  discord_ban_member: banMemberHandler,
+  discord_unban_member: unbanMemberHandler,
+  discord_timeout_member: timeoutMemberHandler
+};
 
 export class DiscordMCPServer {
   private server: Server;
@@ -102,237 +157,17 @@ export class DiscordMCPServer {
       const { name, arguments: args } = request.params;
 
       try {
-        let toolResponse;
-        switch (name) {
-          case "discord_create_category":
-            toolResponse = await createCategoryHandler(args, this.toolContext);
-            return toolResponse;
-          case "discord_edit_category":
-            toolResponse = await editCategoryHandler(args, this.toolContext);
-            return toolResponse;
-          case "discord_delete_category":
-            toolResponse = await deleteCategoryHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_login": toolResponse = await loginHandler(args, this.toolContext);
-            this.logClientState("after discord_login handler");
-            return toolResponse;
-
-          case "discord_send":
-            this.logClientState("before discord_send handler");
-            toolResponse = await sendMessageHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_forum_channels":
-            this.logClientState("before discord_get_forum_channels handler");
-            toolResponse = await getForumChannelsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_forum_post":
-            this.logClientState("before discord_create_forum_post handler");
-            toolResponse = await createForumPostHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_forum_post":
-            this.logClientState("before discord_get_forum_post handler");
-            toolResponse = await getForumPostHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_list_forum_threads":
-            this.logClientState("before discord_list_forum_threads handler");
-            toolResponse = await listForumThreadsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_reply_to_forum":
-            this.logClientState("before discord_reply_to_forum handler");
-            toolResponse = await replyToForumHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_delete_forum_post":
-            this.logClientState("before discord_delete_forum_post handler");
-            toolResponse = await deleteForumPostHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_forum_tags":
-            this.logClientState("before discord_get_forum_tags handler");
-            toolResponse = await getForumTagsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_set_forum_tags":
-            this.logClientState("before discord_set_forum_tags handler");
-            toolResponse = await setForumTagsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_update_forum_post":
-            this.logClientState("before discord_update_forum_post handler");
-            toolResponse = await updateForumPostHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_edit_message":
-            this.logClientState("before discord_edit_message handler");
-            toolResponse = await editMessageHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_text_channel":
-            this.logClientState("before discord_create_text_channel handler");
-            toolResponse = await createTextChannelHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_forum_channel":
-            this.logClientState("before discord_create_forum_channel handler");
-            toolResponse = await createForumChannelHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_edit_channel":
-            this.logClientState("before discord_edit_channel handler");
-            toolResponse = await editChannelHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_delete_channel":
-            this.logClientState("before discord_delete_channel handler");
-            toolResponse = await deleteChannelHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_read_messages":
-            this.logClientState("before discord_read_messages handler");
-            toolResponse = await readMessagesHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_server_info":
-            this.logClientState("before discord_get_server_info handler");
-            toolResponse = await getServerInfoHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_add_reaction":
-            this.logClientState("before discord_add_reaction handler");
-            toolResponse = await addReactionHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_add_multiple_reactions":
-            this.logClientState("before discord_add_multiple_reactions handler");
-            toolResponse = await addMultipleReactionsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_remove_reaction":
-            this.logClientState("before discord_remove_reaction handler");
-            toolResponse = await removeReactionHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_reaction_users":
-            this.logClientState("before discord_get_reaction_users handler");
-            toolResponse = await getReactionUsersHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_delete_message":
-            this.logClientState("before discord_delete_message handler");
-            toolResponse = await deleteMessageHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_webhook":
-            this.logClientState("before discord_create_webhook handler");
-            toolResponse = await createWebhookHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_send_webhook_message":
-            this.logClientState("before discord_send_webhook_message handler");
-            toolResponse = await sendWebhookMessageHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_edit_webhook":
-            this.logClientState("before discord_edit_webhook handler");
-            toolResponse = await editWebhookHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_delete_webhook":
-            this.logClientState("before discord_delete_webhook handler");
-            toolResponse = await deleteWebhookHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_list_servers":
-            this.logClientState("before discord_list_servers handler");
-            toolResponse = await listServersHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_search_messages":
-            this.logClientState("before discord_search_messages handler");
-            toolResponse = await searchMessagesHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_list_roles":
-            toolResponse = await listRolesHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_role":
-            toolResponse = await createRoleHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_edit_role":
-            toolResponse = await editRoleHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_delete_role":
-            toolResponse = await deleteRoleHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_assign_role":
-            toolResponse = await assignRoleHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_remove_role":
-            toolResponse = await removeRoleHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_list_members":
-            toolResponse = await listMembersHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_member":
-            toolResponse = await getMemberHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_create_voice_channel":
-            toolResponse = await createVoiceChannelHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_set_channel_permissions":
-            toolResponse = await setChannelPermissionsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_remove_channel_permissions":
-            toolResponse = await removeChannelPermissionsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_get_channel_permissions":
-            toolResponse = await getChannelPermissionsHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_search_members":
-            toolResponse = await searchMembersHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_list_role_members":
-            toolResponse = await listRoleMembersHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_kick_member":
-            toolResponse = await kickMemberHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_ban_member":
-            toolResponse = await banMemberHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_unban_member":
-            toolResponse = await unbanMemberHandler(args, this.toolContext);
-            return toolResponse;
-
-          case "discord_timeout_member":
-            toolResponse = await timeoutMemberHandler(args, this.toolContext);
-            return toolResponse;
-
-          default:
-            throw new Error(`Unknown tool: ${name}`);
+        const handler = toolHandlers[name];
+        if (!handler) {
+          throw new Error(`Unknown tool: ${name}`);
         }
+        this.logClientState(`before ${name} handler`);
+        const toolResponse = await handler(args, this.toolContext);
+        // Only discord_login changes the client state a later call depends on.
+        if (name === "discord_login") {
+          this.logClientState("after discord_login handler");
+        }
+        return toolResponse;
       } catch (error) {
         if (error instanceof z.ZodError) {
           return {
