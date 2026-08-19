@@ -77,8 +77,9 @@ describe('listRoleMembersHandler', () => {
     const holders = [makeMember('1', 'diirge.')];
     mockRole = { id: ROLE, name: 'Mod', position: 1, members: collection(holders) };
     mockGuild = {
+      memberCount: 10,
       roles: { fetch: jest.fn().mockResolvedValue(mockRole) },
-      members: { fetch: jest.fn().mockResolvedValue(new Map()) }
+      members: { cache: { size: 0 }, fetch: jest.fn().mockResolvedValue(new Map()) }
     };
     mockClient = {
       isReady: jest.fn(() => true),
@@ -93,6 +94,13 @@ describe('listRoleMembersHandler', () => {
     const payload = JSON.parse(res.content[0].text);
     expect(payload.memberCount).toBe(1);
     expect(payload.role.name).toBe('Mod');
+  });
+
+  test('skips the fetch when the cache already holds every member', async () => {
+    mockGuild.members.cache.size = 10;
+    const res = await listRoleMembersHandler({ guildId: GUILD, roleId: ROLE }, context);
+    expect(mockGuild.members.fetch).not.toHaveBeenCalled();
+    expect(JSON.parse(res.content[0].text).memberCount).toBe(1);
   });
 
   test('reports an unknown role', async () => {

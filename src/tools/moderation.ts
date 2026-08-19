@@ -8,10 +8,12 @@ import {
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
 
-const notLoggedIn: ToolResponse = {
-  content: [{ type: "text", text: "Discord client not logged in." }],
-  isError: true
-};
+function notLoggedIn(): ToolResponse {
+  return {
+    content: [{ type: "text", text: "Discord client not logged in." }],
+    isError: true
+  };
+}
 
 // Discord ranks every moderation action: the bot needs the permission *and* a higher
 // top role than its target. Saying so beats relaying a bare 50013.
@@ -31,7 +33,7 @@ export async function kickMemberHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, reason } = KickMemberSchema.parse(args);
   try {
-    if (!context.client.isReady()) return notLoggedIn;
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const member = await guild.members.fetch(userId);
     if (!member.kickable) return outranked(member, "kick", "Kick Members");
@@ -51,7 +53,7 @@ export async function banMemberHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, deleteMessageSeconds, reason } = BanMemberSchema.parse(args);
   try {
-    if (!context.client.isReady()) return notLoggedIn;
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     // A user can be banned without being a member, so a failed fetch is not fatal --
     // it only means the rank check has to be skipped.
@@ -79,7 +81,7 @@ export async function unbanMemberHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, reason } = UnbanMemberSchema.parse(args);
   try {
-    if (!context.client.isReady()) return notLoggedIn;
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     await guild.members.unban(userId, reason || "Unbanned via API");
     return {
@@ -96,7 +98,7 @@ export async function timeoutMemberHandler(
 ): Promise<ToolResponse> {
   const { guildId, userId, durationMinutes, reason } = TimeoutMemberSchema.parse(args);
   try {
-    if (!context.client.isReady()) return notLoggedIn;
+    if (!context.client.isReady()) return notLoggedIn();
     const guild = await context.client.guilds.fetch(guildId);
     const member = await guild.members.fetch(userId);
     if (!member.moderatable) return outranked(member, "time out", "Moderate Members");

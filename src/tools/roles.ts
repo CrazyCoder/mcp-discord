@@ -355,9 +355,12 @@ export async function listRoleMembersHandler(
         isError: true
       };
     }
-    // role.members reads the member cache, which is empty until the full member
-    // list is fetched -- without this the result is silently wrong (zero members).
-    await guild.members.fetch();
+    // role.members reads the member cache, which starts empty -- without a full fetch
+    // the result is silently wrong (zero members). Once populated the gateway keeps it
+    // current, so a second call on the same session skips the round trip.
+    if (guild.members.cache.size < guild.memberCount) {
+      await guild.members.fetch();
+    }
     const formatted = role.members.map(formatMember);
     return {
       content: [{

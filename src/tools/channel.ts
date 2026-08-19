@@ -515,9 +515,11 @@ export async function getChannelPermissionsHandler(
       };
     });
 
-    let effective;
+    let effective: { id: string; name: string; permissions: string[] } | undefined;
     if (targetId) {
-      const target = guild.roles.cache.get(targetId) ?? await guild.members.fetch(targetId).catch(() => null);
+      const role = guild.roles.cache.get(targetId);
+      const member = role ? null : await guild.members.fetch(targetId).catch(() => null);
+      const target = role ?? member;
       if (!target) {
         return {
           content: [{ type: "text", text: `Cannot find role or member with ID: ${targetId} in this server` }],
@@ -526,7 +528,7 @@ export async function getChannelPermissionsHandler(
       }
       effective = {
         id: targetId,
-        name: 'name' in target ? target.name : target.displayName,
+        name: role ? role.name : member!.displayName,
         permissions: channel.permissionsFor(target)?.toArray() ?? []
       };
     }
