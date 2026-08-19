@@ -1,7 +1,6 @@
 # MCP-Discord
 
-[![MCP Toplist](https://mcptoplist.com/badge/smithery%2Fbarryyip0625%2Fmcp-discord.svg)](https://mcptoplist.com/server/smithery%2Fbarryyip0625%2Fmcp-discord)
-[![smithery badge](https://smithery.ai/badge/@barryyip0625/mcp-discord)](https://smithery.ai/server/@barryyip0625/mcp-discord) ![](https://badge.mcpx.dev?type=server 'MCP Server') [![Docker Hub](https://img.shields.io/docker/v/barryy625/mcp-discord?logo=docker&label=Docker%20Hub)](https://hub.docker.com/r/barryy625/mcp-discord)
+![](https://badge.mcpx.dev?type=server 'MCP Server')
 
 A Discord MCP (Model Context Protocol) server that enables AI assistants to interact with the Discord platform.
 
@@ -52,10 +51,6 @@ A Discord MCP (Model Context Protocol) server that enables AI assistants to inte
 >
 > Upstream fixes are merged in by rebasing onto `upstream/main`.
 
-<a href="https://glama.ai/mcp/servers/@barryyip0625/mcp-discord">
-  <img width="380" height="200" src="https://glama.ai/mcp/servers/@barryyip0625/mcp-discord/badge" alt="MCP-Discord MCP server" />
-</a>
-
 ## Overview
 
 MCP-Discord provides the following Discord-related functionalities:
@@ -89,6 +84,7 @@ MCP-Discord provides the following Discord-related functionalities:
   - [Webhook Management](#webhook-management)
   - [Role Management](#role-management)
   - [Member Management](#member-management)
+  - [Moderation](#moderation)
 - [Development](#development)
 - [License](#license)
 
@@ -161,44 +157,25 @@ npx mcp-discord --config ${DISCORD_TOKEN}
 
 For more details, you can check out the [NPM Package](https://www.npmjs.com/package/mcp-discord).
 
-### Installing via Smithery
-
-To install mcp-discord automatically via [Smithery](https://smithery.ai/server/@barryyip0625/mcp-discord)
-
 ### Installing via Docker
 
-You can run mcp-discord using Docker. The Docker images are automatically built and published to Docker Hub.
-
-**Docker Hub Repository**: [barryy625/mcp-discord](https://hub.docker.com/r/barryy625/mcp-discord)
-
-Docker uses the streamable HTTP server by default via `build/app.js`.
+The Docker Hub images belong to upstream and do not carry this fork's changes — an image pulled
+from there serves 25 tools over HTTP, not 50. Build from this repository instead:
 
 ```bash
-# Pull the latest image
-docker pull barryy625/mcp-discord:latest
-
-# Run HTTP server on port 8080
-docker run -e DISCORD_TOKEN=your_discord_bot_token -p 8080:8080 barryy625/mcp-discord:latest
-
-# Override the listening port if needed
-docker run -e DISCORD_TOKEN=your_discord_bot_token -p 3000:3000 barryy625/mcp-discord:latest --transport http --port 3000
+git clone https://github.com/CrazyCoder/mcp-discord.git
+cd mcp-discord
+docker build -t mcp-discord .
 ```
 
-**Available Tags:**
-- `latest` - Latest stable version from main branch
-- `v1.3.8`, etc. - Specific version releases
+The image runs the streamable HTTP server via `build/app.js`:
 
-### Manual Installation
 ```bash
-# Clone the repository
-git clone https://github.com/barryyip0625/mcp-discord.git
-cd mcp-discord
+# Run HTTP server on port 8080
+docker run -e DISCORD_TOKEN=your_discord_bot_token -p 8080:8080 mcp-discord
 
-# Install dependencies
-npm install
-
-# Compile TypeScript
-npm run build
+# Override the listening port if needed
+docker run -e DISCORD_TOKEN=your_discord_bot_token -p 3000:3000 mcp-discord --transport http --port 3000
 ```
 
 ## Configuration
@@ -298,7 +275,7 @@ node build/app.js --transport http --port 3000
 #### Run with Docker
 
 ```bash
-docker run -e DISCORD_TOKEN=your_discord_bot_token -p 3000:3000 barryy625/mcp-discord:latest --transport http --port 3000
+docker run -e DISCORD_TOKEN=your_discord_bot_token -p 3000:3000 mcp-discord --transport http --port 3000
 ```
 
 Once started, the MCP HTTP endpoint is:
