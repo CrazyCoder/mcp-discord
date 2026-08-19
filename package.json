@@ -10,6 +10,7 @@
   "scripts": {
     "test": "jest --runInBand",
     "build": "tsc",
+    "prepare": "npm run build",
     "start": "node build/index.js",
     "start-app": "node build/app.js",
     "dev": "node --loader ts-node/esm src/index.ts",
@@ -30,12 +31,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/barryyip0625/mcp-discord.git"
+    "url": "git+https://github.com/CrazyCoder/mcp-discord.git"
   },
   "bugs": {
-    "url": "https://github.com/barryyip0625/mcp-discord/issues"
+    "url": "https://github.com/CrazyCoder/mcp-discord/issues"
   },
-  "homepage": "https://github.com/barryyip0625/mcp-discord#readme",
+  "homepage": "https://github.com/CrazyCoder/mcp-discord#readme",
   "files": [
     "build/",
     "README.md",

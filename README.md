@@ -5,6 +5,39 @@
 
 A Discord MCP (Model Context Protocol) server that enables AI assistants to interact with the Discord platform.
 
+> ### This is a fork
+>
+> Forked from [barryyip0625/mcp-discord](https://github.com/barryyip0625/mcp-discord) and maintained
+> independently. It stays API-compatible — every upstream tool keeps its name, arguments and output —
+> and adds the following:
+>
+> **Seven tools upstream does not have**
+>
+> - `discord_search_members` — resolve a username or display name to a user ID. Upstream's
+>   `discord_list_members` pages 100 at a time, which does not scale to a large server.
+> - `discord_list_role_members` — who holds a role. Upstream's `discord_list_roles` reports
+>   `memberCount: 0` for every role, because it reads a member cache nothing has populated.
+> - `discord_get_channel_permissions` — read a channel's permission overrides, and the effective
+>   permissions of one role or member. Upstream can set and remove overrides but never read them,
+>   so there is no way to confirm what a change did.
+> - `discord_kick_member`, `discord_ban_member`, `discord_unban_member`, `discord_timeout_member` —
+>   upstream ships no moderation tools at all. Each checks the target's rank first, so attempting to
+>   act on someone above the bot explains the role hierarchy instead of returning a bare
+>   `50013 Missing Permissions`.
+>
+> **Fixes and cleanup**
+>
+> - Removed unreachable `if (!member)` branches after `guild.members.fetch()`, which rejects on an
+>   unknown ID rather than resolving null.
+> - Removed a dead `overwrite` object in `setChannelPermissionsHandler` and the `resolvePermissions()`
+>   helper that existed only to populate it.
+> - Replaced 42 copies of the not-logged-in response with a single helper, and the 50-case dispatch
+>   switch with a name-to-handler table. Two tests assert the table and the advertised tool list
+>   cannot drift apart.
+> - Added a `prepare` script so `npm install github:CrazyCoder/mcp-discord` produces a built package.
+>
+> Upstream fixes are merged in by rebasing onto `upstream/main`.
+
 <a href="https://glama.ai/mcp/servers/@barryyip0625/mcp-discord">
   <img width="380" height="200" src="https://glama.ai/mcp/servers/@barryyip0625/mcp-discord/badge" alt="MCP-Discord MCP server" />
 </a>
@@ -85,9 +118,29 @@ MCP-Discord provides the following Discord-related functionalities:
 
 ## Installation
 
-### Installing via NPM
+### Installing this fork
 
-You can use it with the following command:
+This fork is not published to npm. Install it straight from GitHub — the `prepare` script compiles
+TypeScript during install, so the package is ready to run:
+
+```bash
+npm install github:CrazyCoder/mcp-discord
+```
+
+Or clone and build it, which is what you want if you intend to modify it:
+
+```bash
+git clone https://github.com/CrazyCoder/mcp-discord.git
+cd mcp-discord
+npm install
+npm run build
+```
+
+Point your MCP client at the resulting `build/index.js` — see [Configuration](#configuration).
+
+### Installing upstream via NPM
+
+The original package, without this fork's additions:
 ```bash
 npx mcp-discord --config ${DISCORD_TOKEN}
 ```
