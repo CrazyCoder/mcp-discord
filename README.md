@@ -25,15 +25,29 @@ A Discord MCP (Model Context Protocol) server that enables AI assistants to inte
 >   act on someone above the bot explains the role hierarchy instead of returning a bare
 >   `50013 Missing Permissions`.
 >
-> **Fixes and cleanup**
+> **Fixes**
+>
+> - **The HTTP transport served half the tools.** `app.ts` kept its own hand-maintained tool map and
+>   registered 25 of 50 — no roles, members, channel permissions or voice channels. Both entry points
+>   now read one `toolRegistry`, so stdio and HTTP expose the same set.
+> - **`discord_read_messages` was never registered over HTTP.** Registration passed
+>   `schema.shape ?? schema`, and that schema is `.refine()`d — a `ZodEffects` with no `.shape` — so the
+>   wrapper went where a raw shape belongs. The SDK rejected it and the loop's `catch` logged a warning
+>   and carried on. `rawShape()` unwraps `ZodEffects`, and a registration failure is now fatal.
+> - **The HTTP client omitted the `GuildMembers` intent** that the stdio entry point declares, so every
+>   member tool would have failed there.
+> - **24 tools advertised no description over HTTP**, because most zod schemas carry none. Registration
+>   now uses the same `toolList` text stdio serves.
+>
+> **Cleanup**
 >
 > - Removed unreachable `if (!member)` branches after `guild.members.fetch()`, which rejects on an
 >   unknown ID rather than resolving null.
 > - Removed a dead `overwrite` object in `setChannelPermissionsHandler` and the `resolvePermissions()`
 >   helper that existed only to populate it.
 > - Replaced 42 copies of the not-logged-in response with a single helper, and the 50-case dispatch
->   switch with a name-to-handler table. Two tests assert the table and the advertised tool list
->   cannot drift apart.
+>   switch with a registry lookup. Tests assert the registry and the advertised tool list cannot drift
+>   apart, and that every registered schema yields a usable parameter shape.
 > - Added a `prepare` script so `npm install github:CrazyCoder/mcp-discord` produces a built package.
 >
 > Upstream fixes are merged in by rebasing onto `upstream/main`.
