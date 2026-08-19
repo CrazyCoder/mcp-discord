@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ChannelType, OverwriteType, PermissionsBitField } from "discord.js";
+import { ChannelType, GuildChannel, OverwriteType, PermissionsBitField } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   CreateTextChannelSchema,
@@ -424,6 +424,25 @@ export async function createVoiceChannelHandler(
   }
 }
 
+// Every overwrite tool needs the same channel: fetched, present, and of a type that
+// carries permission overrides at all.
+async function resolveOverwritableChannel(
+  context: ToolContext,
+  channelId: string
+): Promise<{ channel: GuildChannel } | { error: ToolResponse }> {
+  if (!context.client.isReady()) {
+    return { error: { content: [{ type: "text", text: "Discord client not logged in." }], isError: true } };
+  }
+  const channel = await context.client.channels.fetch(channelId);
+  if (!channel) {
+    return { error: { content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }], isError: true } };
+  }
+  if (!('permissionOverwrites' in channel) || !channel.permissionOverwrites) {
+    return { error: { content: [{ type: "text", text: `This channel type does not support permission overrides` }], isError: true } };
+  }
+  return { channel };
+}
+
 // Set channel permission overrides
 export async function setChannelPermissionsHandler(
   args: unknown,
@@ -431,25 +450,9 @@ export async function setChannelPermissionsHandler(
 ): Promise<ToolResponse> {
   const { channelId, roleId, allow, deny, reason } = SetChannelPermissionsSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-    if (!('permissionOverwrites' in channel) || !channel.permissionOverwrites) {
-      return {
-        content: [{ type: "text", text: `This channel type does not support permission overrides` }],
-        isError: true
-      };
-    }
+    const resolved = await resolveOverwritableChannel(context, channelId);
+    if ('error' in resolved) return resolved.error;
+    const { channel } = resolved;
     const overwrite: any = { id: roleId };
     if (allow && allow.length > 0) overwrite.allow = resolvePermissions(allow);
     if (deny && deny.length > 0) overwrite.deny = resolvePermissions(deny);
@@ -475,25 +478,9 @@ export async function removeChannelPermissionsHandler(
 ): Promise<ToolResponse> {
   const { channelId, roleId, reason } = RemoveChannelPermissionsSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-    if (!('permissionOverwrites' in channel) || !channel.permissionOverwrites) {
-      return {
-        content: [{ type: "text", text: `This channel type does not support permission overrides` }],
-        isError: true
-      };
-    }
+    const resolved = await resolveOverwritableChannel(context, channelId);
+    if ('error' in resolved) return resolved.error;
+    const { channel } = resolved;
     await channel.permissionOverwrites.delete(roleId, reason || "Permission override removed via API");
     return {
       content: [{
@@ -513,25 +500,9 @@ export async function getChannelPermissionsHandler(
 ): Promise<ToolResponse> {
   const { channelId, targetId } = GetChannelPermissionsSchema.parse(args);
   try {
-    if (!context.client.isReady()) {
-      return {
-        content: [{ type: "text", text: "Discord client not logged in." }],
-        isError: true
-      };
-    }
-    const channel = await context.client.channels.fetch(channelId);
-    if (!channel) {
-      return {
-        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
-        isError: true
-      };
-    }
-    if (!('permissionOverwrites' in channel) || !channel.permissionOverwrites) {
-      return {
-        content: [{ type: "text", text: `This channel type does not support permission overrides` }],
-        isError: true
-      };
-    }
+    const resolved = await resolveOverwritableChannel(context, channelId);
+    if ('error' in resolved) return resolved.error;
+    const { channel } = resolved;
     const guild = channel.guild;
     const overwrites = channel.permissionOverwrites.cache.map(overwrite => {
       const role = guild.roles.cache.get(overwrite.id);

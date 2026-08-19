@@ -1,4 +1,4 @@
-import { ChannelType, PermissionsBitField } from "discord.js";
+import { ChannelType, GuildMember, PermissionsBitField } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   ListRolesSchema,
@@ -13,6 +13,20 @@ import {
   ListRoleMembersSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
+
+// Shared member shape for every listing tool
+function formatMember(member: GuildMember) {
+  return {
+    id: member.id,
+    username: member.user.username,
+    displayName: member.displayName,
+    bot: member.user.bot,
+    roles: member.roles.cache
+      .filter(r => r.name !== "@everyone")
+      .map(r => ({ id: r.id, name: r.name })),
+    joinedAt: member.joinedAt
+  };
+}
 
 // Helper to resolve permission strings to bitfield
 function resolvePermissions(perms: string[]): bigint {
@@ -247,16 +261,7 @@ export async function listMembersHandler(
     const fetchOptions: { limit: number; after?: string } = { limit };
     if (after) fetchOptions.after = after;
     const members = await guild.members.list(fetchOptions);
-    const formatted = members.map((member) => ({
-      id: member.id,
-      username: member.user.username,
-      displayName: member.displayName,
-      bot: member.user.bot,
-      roles: member.roles.cache
-        .filter((r) => r.name !== "@everyone")
-        .map((r) => ({ id: r.id, name: r.name })),
-      joinedAt: member.joinedAt
-    }));
+    const formatted = members.map(formatMember);
     return {
       content: [{
         type: "text",
@@ -289,14 +294,7 @@ export async function getMemberHandler(
       };
     }
     const formatted = {
-      id: member.id,
-      username: member.user.username,
-      displayName: member.displayName,
-      bot: member.user.bot,
-      roles: member.roles.cache
-        .filter(r => r.name !== "@everyone")
-        .map(r => ({ id: r.id, name: r.name })),
-      joinedAt: member.joinedAt,
+      ...formatMember(member),
       nickname: member.nickname,
       avatar: member.displayAvatarURL()
     };
@@ -325,16 +323,7 @@ export async function searchMembersHandler(
     }
     const guild = await context.client.guilds.fetch(guildId);
     const members = await guild.members.search({ query, limit });
-    const formatted = members.map(member => ({
-      id: member.id,
-      username: member.user.username,
-      displayName: member.displayName,
-      bot: member.user.bot,
-      roles: member.roles.cache
-        .filter(r => r.name !== "@everyone")
-        .map(r => ({ id: r.id, name: r.name })),
-      joinedAt: member.joinedAt
-    }));
+    const formatted = members.map(formatMember);
     return {
       content: [{
         type: "text",
@@ -369,13 +358,7 @@ export async function listRoleMembersHandler(
     // role.members reads the member cache, which is empty until the full member
     // list is fetched -- without this the result is silently wrong (zero members).
     await guild.members.fetch();
-    const formatted = role.members.map(member => ({
-      id: member.id,
-      username: member.user.username,
-      displayName: member.displayName,
-      bot: member.user.bot,
-      joinedAt: member.joinedAt
-    }));
+    const formatted = role.members.map(formatMember);
     return {
       content: [{
         type: "text",
