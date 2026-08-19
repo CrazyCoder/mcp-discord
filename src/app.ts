@@ -10,6 +10,7 @@ import express, { Request, Response } from 'express';
 import { info, Level, setLevel, warning } from './notifications.js';
 import { createToolContext } from './tools/tools.js';
 import { toolRegistry, rawShape } from './toolRegistry.js';
+import { toolList } from './toolList.js';
 
 // Load environment variables from .env file if exists
 dotenvConfig();
@@ -36,21 +37,25 @@ function createMcpServer(client: Client) {
     // the same tools as the stdio one.
     const toolMap = Object.entries(toolRegistry).map(([name, entry]) => ({ name, ...entry }));
 
-    // Register each tool on the MCP server
+    // Most zod schemas carry no .description, so take the wording clients actually read from
+    // toolList -- the same text the stdio transport advertises.
+    const descriptions = new Map(toolList.map(entry => [entry.name, entry.description]));
+
+    // Register each tool on the MCP server. A failure here means a tool silently missing from
+    // the server, so it stops the boot instead of being logged and skipped.
     for (const t of toolMap) {
         try {
             server.tool(
                 t.name,
-                t.schema.description ?? '',
+                descriptions.get(t.name) ?? t.schema.description ?? '',
                 rawShape(t.schema), async (args: any) => {
                     // Handlers follow the signature: (args, context) => Promise<ToolResponse>.
                     // ToolResponse types `content[].type` as string, wider than the SDK's literal union.
                     return await t.handler(args, toolContext) as any;
                 });
         } catch (err) {
-            // If a particular tool registration fails, log and continue (keeps boot resilient)
-            // eslint-disable-next-line no-console
             warning(server.server, `Failed to register tool ${t.name}: ${String(err)}`);
+            throw err;
         }
     }
 
