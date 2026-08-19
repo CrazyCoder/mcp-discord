@@ -11,7 +11,7 @@ import { toolRegistry } from './toolRegistry.js';
 import { MCPTransport } from './transport.js';
 import { info, error } from './logger.js';
 
-const CLIENT_STATE_LOG_INTERVAL_MS = 5 * 60 * 1000; // was 10_000
+export const CLIENT_STATE_LOG_INTERVAL_MS = 5 * 60 * 1000;
 
 export class DiscordMCPServer {
   private server: Server;

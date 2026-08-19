@@ -11,6 +11,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { info, Level, setLevel, warning } from './notifications.js';
 import { createToolContext } from './tools/tools.js';
 import { toolRegistry, rawShape } from './toolRegistry.js';
+import { CLIENT_STATE_LOG_INTERVAL_MS } from './server.js';
 import { toolList } from './toolList.js';
 
 // Load environment variables from .env file if exists
@@ -65,7 +66,9 @@ function createMcpServer(client: Client) {
                     return await t.handler(args, toolContext) as any;
                 });
         } catch (err) {
-            warning(server.server, `Failed to register tool ${t.name}: ${String(err)}`);
+            // Not warning(): this server has no transport yet, so an MCP notification would be
+            // dropped and the operator would see the throw with no indication of which tool.
+            process.stderr.write(`Failed to register tool ${t.name}: ${String(err)}\n`);
             throw err;
         }
     }
@@ -125,7 +128,7 @@ function createDiscordClient(token?: string) {
     }
     clientStatusInterval = setInterval(() => {
         logClientState("periodic check");
-    }, 10000);
+    }, CLIENT_STATE_LOG_INTERVAL_MS);
     client.on('ready', () => {
         logClientState("on ready event");
     });
