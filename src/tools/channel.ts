@@ -1,5 +1,4 @@
-import { z } from "zod";
-import { ChannelType, GuildChannel, OverwriteType, PermissionsBitField } from "discord.js";
+import { ChannelType, GuildChannel, OverwriteType } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   CreateTextChannelSchema,

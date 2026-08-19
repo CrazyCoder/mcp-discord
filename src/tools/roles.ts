@@ -1,4 +1,4 @@
-import { ChannelType, GuildMember, PermissionsBitField } from "discord.js";
+import { GuildMember, PermissionsBitField } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   ListRolesSchema,

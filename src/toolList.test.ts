@@ -1,5 +1,5 @@
 import { toolList } from './toolList.js';
-import { toolHandlers } from './server.js';
+import { toolRegistry, rawShape } from './toolRegistry.js';
 
 // Define types for the tool interface to satisfy TypeScript
 interface ToolInputSchema {
@@ -188,15 +188,25 @@ describe('toolList', () => {
     expect(names.length).toBe(uniqueNames.length);
   });
 });
-describe('dispatch table', () => {
+describe('tool registry', () => {
   test('every advertised tool has a handler', () => {
-    const missing = (toolList as Tool[]).map(t => t.name).filter(name => !(name in toolHandlers));
+    const missing = (toolList as Tool[]).map(t => t.name).filter(name => !(name in toolRegistry));
     expect(missing).toEqual([]);
   });
 
-  test('every handler is advertised in toolList', () => {
+  test('every registered tool is advertised in toolList', () => {
     const advertised = new Set((toolList as Tool[]).map(t => t.name));
-    const orphaned = Object.keys(toolHandlers).filter(name => !advertised.has(name));
+    const orphaned = Object.keys(toolRegistry).filter(name => !advertised.has(name));
     expect(orphaned).toEqual([]);
+  });
+});
+
+describe('rawShape', () => {
+  test('yields a parameter shape for every registered tool', () => {
+    const broken = Object.entries(toolRegistry)
+      .filter(([, entry]) => Object.keys(rawShape(entry.schema)).length === 0 && entry.schema !== undefined)
+      .map(([name]) => name);
+    // discord_list_servers legitimately takes no parameters.
+    expect(broken).toEqual(['discord_list_servers']);
   });
 });
