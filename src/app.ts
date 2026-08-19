@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto';
 import { Client, GatewayIntentBits } from 'discord.js';
 import { config as dotenvConfig } from 'dotenv';
 import express, { Request, Response } from 'express';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { info, Level, setLevel, warning } from './notifications.js';
 import { createToolContext } from './tools/tools.js';
 import { toolRegistry, rawShape } from './toolRegistry.js';
@@ -14,6 +15,17 @@ import { toolList } from './toolList.js';
 
 // Load environment variables from .env file if exists
 dotenvConfig();
+
+// Every MCP server currently connected to a transport. Diagnostics fan out to all of them.
+const liveServers = new Set<Server>();
+
+function broadcastInfo(message: string) {
+    for (const server of liveServers) info(server, message);
+}
+
+function broadcastWarning(message: string) {
+    for (const server of liveServers) warning(server, message);
+}
 
 /**
  * Create and return a configured MCP server wired with the Discord client.
@@ -27,11 +39,10 @@ function createMcpServer(client: Client) {
     );
     // attach the Discord client to the tool context for use in handlers
     const toolContext = createToolContext(client);
-    // attach the Discord client to the server for logging purposes
-    // The underlying Server type from the SDK doesn't declare a `client` property,
-    // so assert to `any` to attach a runtime-only property used by handlers.
-    (client as any).server = server.server;
-    (server as any).discord = client;
+    // There is one server per session, so diagnostics go to every live one. Stashing the
+    // newest on the shared client instead would silence the others, and would stop logging
+    // entirely once that one session closed.
+    liveServers.add(server.server);
 
     // Registrations come from the shared registry, so the HTTP transport exposes exactly
     // the same tools as the stdio one.
@@ -89,12 +100,12 @@ function createDiscordClient(token?: string) {
         (async () => {
             try {
                 await client.login(token);
-                info((client as any).server, 'Successfully logged in to Discord');
+                broadcastInfo('Successfully logged in to Discord');
             } catch (err: any) {
                 if (typeof err.message === 'string' && err.message.includes('Privileged intent provided is not enabled or whitelisted')) {
-                    warning((client as any).server, 'Discord login failed due to missing privileged intents. Please enable the required intents in the Discord Developer Portal.');
+                    broadcastWarning('Discord login failed due to missing privileged intents. Please enable the required intents in the Discord Developer Portal.');
                 } else {
-                    warning((client as any).server, 'Discord login failed: ' + String(err));
+                    broadcastWarning('Discord login failed: ' + String(err));
                 }
             }
         })();
@@ -102,11 +113,8 @@ function createDiscordClient(token?: string) {
     let clientStatusInterval: NodeJS.Timeout | null = null;
 
     function logClientState(context: string) {
-        // only log if server is attached and connected
-        if (!(client as any).server || !(client as any).server.transport) {
-            return;
-        }
-        info((client as any).server, `Discord client state [${context}]: ${JSON.stringify({
+        // log() already skips a server with no transport.
+        broadcastInfo(`Discord client state [${context}]: ${JSON.stringify({
             isReady: client.isReady(),
             hasToken: !!client.token,
             user: client.user ? {
@@ -209,8 +217,14 @@ const mcpPostHandler = async (req: Request, res: Response) => {
                 }
             });
 
+            // One McpServer per session: the SDK's Protocol allows a single transport per
+            // instance, so sharing one across sessions makes every connect after the first throw.
+            // The Discord client stays shared, keeping one gateway connection per token.
+            const sessionServer = createMcpServer(discord);
+
             // Set up onclose handler to clean up transport
             transport.onclose = () => {
+                liveServers.delete(sessionServer.server);
                 const sid = transport.sessionId;
                 if (sid && transports[sid]) {
                     delete transports[sid];
@@ -218,10 +232,7 @@ const mcpPostHandler = async (req: Request, res: Response) => {
                 }
             };
 
-            // One McpServer per session: the SDK's Protocol allows a single transport per
-            // instance, so sharing one across sessions makes every connect after the first throw.
-            // The Discord client stays shared, keeping one gateway connection per token.
-            await createMcpServer(discord).connect(transport);
+            await sessionServer.connect(transport);
 
             await transport.handleRequest(req, res, req.body);
             return;
