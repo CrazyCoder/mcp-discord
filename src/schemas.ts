@@ -306,6 +306,44 @@ export const GetMemberSchema = z.object({
     userId: z.string()
 });
 
+export const SearchMembersSchema = z.object({
+    guildId: z.string(),
+    query: z.string({ description: "Username or display name prefix to search for." }).min(1, "query is required"),
+    limit: z.number().min(1).max(100).optional().default(25)
+});
+
+export const ListRoleMembersSchema = z.object({
+    guildId: z.string(),
+    roleId: z.string()
+});
+
+// Moderation schemas
+export const KickMemberSchema = z.object({
+    guildId: z.string(),
+    userId: z.string(),
+    reason: z.string().optional()
+});
+
+export const BanMemberSchema = z.object({
+    guildId: z.string(),
+    userId: z.string(),
+    deleteMessageSeconds: z.number({ description: "Seconds of the user's recent message history to delete (0-604800)." }).min(0).max(604800).optional(),
+    reason: z.string().optional()
+});
+
+export const UnbanMemberSchema = z.object({
+    guildId: z.string(),
+    userId: z.string(),
+    reason: z.string().optional()
+});
+
+export const TimeoutMemberSchema = z.object({
+    guildId: z.string(),
+    userId: z.string(),
+    durationMinutes: z.number({ description: "Timeout length in minutes, up to 28 days. 0 clears an active timeout." }).min(0).max(40320),
+    reason: z.string().optional()
+});
+
 // Channel permission schemas
 export const SetChannelPermissionsSchema = z.object({
     channelId: z.string(),
@@ -319,6 +357,11 @@ export const RemoveChannelPermissionsSchema = z.object({
     channelId: z.string(),
     roleId: z.string(),
     reason: z.string().optional()
+});
+
+export const GetChannelPermissionsSchema = z.object({
+    channelId: z.string(),
+    targetId: z.string({ description: "Optional role or user ID to also report effective permissions for." }).optional()
 });
 
 // Voice channel schema

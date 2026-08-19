@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ChannelType, PermissionsBitField } from "discord.js";
+import { ChannelType, OverwriteType, PermissionsBitField } from "discord.js";
 import { ToolContext, ToolResponse } from "./types.js";
 import {
   CreateTextChannelSchema,
@@ -12,6 +12,7 @@ import {
   DeleteCategorySchema,
   SetChannelPermissionsSchema,
   RemoveChannelPermissionsSchema,
+  GetChannelPermissionsSchema,
   CreateVoiceChannelSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
@@ -498,6 +499,77 @@ export async function removeChannelPermissionsHandler(
       content: [{
         type: "text",
         text: `Successfully removed permission overrides for role/user ${roleId} on channel ${channelId}`
+      }]
+    };
+  } catch (error) {
+    return handleDiscordError(error);
+  }
+}
+
+// Read channel permission overrides
+export async function getChannelPermissionsHandler(
+  args: unknown,
+  context: ToolContext
+): Promise<ToolResponse> {
+  const { channelId, targetId } = GetChannelPermissionsSchema.parse(args);
+  try {
+    if (!context.client.isReady()) {
+      return {
+        content: [{ type: "text", text: "Discord client not logged in." }],
+        isError: true
+      };
+    }
+    const channel = await context.client.channels.fetch(channelId);
+    if (!channel) {
+      return {
+        content: [{ type: "text", text: `Cannot find channel with ID: ${channelId}` }],
+        isError: true
+      };
+    }
+    if (!('permissionOverwrites' in channel) || !channel.permissionOverwrites) {
+      return {
+        content: [{ type: "text", text: `This channel type does not support permission overrides` }],
+        isError: true
+      };
+    }
+    const guild = channel.guild;
+    const overwrites = channel.permissionOverwrites.cache.map(overwrite => {
+      const role = guild.roles.cache.get(overwrite.id);
+      return {
+        id: overwrite.id,
+        type: overwrite.type === OverwriteType.Role ? "role" : "member",
+        name: role ? role.name : undefined,
+        allow: overwrite.allow.toArray(),
+        deny: overwrite.deny.toArray()
+      };
+    });
+
+    let effective;
+    if (targetId) {
+      const target = guild.roles.cache.get(targetId) ?? await guild.members.fetch(targetId).catch(() => null);
+      if (!target) {
+        return {
+          content: [{ type: "text", text: `Cannot find role or member with ID: ${targetId} in this server` }],
+          isError: true
+        };
+      }
+      effective = {
+        id: targetId,
+        name: 'name' in target ? target.name : target.displayName,
+        permissions: channel.permissionsFor(target)?.toArray() ?? []
+      };
+    }
+
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({
+          channelId,
+          name: channel.name,
+          parentId: channel.parentId,
+          overwrites,
+          ...(effective ? { effective } : {})
+        }, null, 2)
       }]
     };
   } catch (error) {

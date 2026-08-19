@@ -611,5 +611,96 @@ export const toolList = [
       },
       required: ["channelId", "roleId"]
     }
+  },
+  {
+    name: "discord_get_channel_permissions",
+    description: "Reads the permission overrides on a channel or category, and optionally the effective permissions of one role or member in it",
+    inputSchema: {
+      type: "object",
+      properties: {
+        channelId: { type: "string", description: "Channel or category ID" },
+        targetId: { type: "string", description: "Optional role or user ID to also report effective permissions for" }
+      },
+      required: ["channelId"]
+    }
+  },
+  {
+    name: "discord_search_members",
+    description: "Searches server members by username or display name prefix. Use this to resolve a name to a user ID instead of paging through discord_list_members",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        query: { type: "string", description: "Username or display name prefix to search for" },
+        limit: { type: "number", description: "Maximum number of matches to return (1-100, default 25)" }
+      },
+      required: ["guildId", "query"]
+    }
+  },
+  {
+    name: "discord_list_role_members",
+    description: "Lists every member holding a given role. Fetches the full member list, so it is slow on large servers",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        roleId: { type: "string" }
+      },
+      required: ["guildId", "roleId"]
+    }
+  },
+  {
+    name: "discord_kick_member",
+    description: "Kicks a member from a Discord server. They can rejoin with a new invite",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        userId: { type: "string" },
+        reason: { type: "string" }
+      },
+      required: ["guildId", "userId"]
+    }
+  },
+  {
+    name: "discord_ban_member",
+    description: "Bans a user from a Discord server, optionally deleting their recent messages. Works on users who are not currently members",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        userId: { type: "string" },
+        deleteMessageSeconds: { type: "number", description: "Seconds of recent message history to delete (0-604800, i.e. up to 7 days)" },
+        reason: { type: "string" }
+      },
+      required: ["guildId", "userId"]
+    }
+  },
+  {
+    name: "discord_unban_member",
+    description: "Lifts a ban on a user in a Discord server",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        userId: { type: "string" },
+        reason: { type: "string" }
+      },
+      required: ["guildId", "userId"]
+    }
+  },
+  {
+    name: "discord_timeout_member",
+    description: "Times out a member so they cannot send messages or join voice, for up to 28 days. A duration of 0 clears an active timeout",
+    inputSchema: {
+      type: "object",
+      properties: {
+        guildId: { type: "string" },
+        userId: { type: "string" },
+        durationMinutes: { type: "number", description: "Timeout length in minutes (0-40320). 0 clears an active timeout" },
+        reason: { type: "string" }
+      },
+      required: ["guildId", "userId", "durationMinutes"]
+    }
   }
-]; 
+];

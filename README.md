@@ -278,6 +278,7 @@ Important notes:
 - `discord_delete_category`: Delete a channel category
 - `discord_set_channel_permissions`: Set permission overrides for a role or user on a channel/category
 - `discord_remove_channel_permissions`: Remove permission overrides from a channel/category
+- `discord_get_channel_permissions`: Read the permission overrides on a channel/category, and optionally the effective permissions of one role or member
 
 ### Forum Functions
 
@@ -321,6 +322,18 @@ Important notes:
 
 - `discord_list_members`: List members in a server with roles
 - `discord_get_member`: Get detailed information about a specific member
+- `discord_search_members`: Search members by username or display name prefix, to resolve a name to a user ID
+- `discord_list_role_members`: List every member holding a role (fetches the full member list, so it is slow on large servers)
+
+### Moderation
+
+- `discord_kick_member`: Kick a member from the server
+- `discord_ban_member`: Ban a user, optionally deleting up to 7 days of their messages; works on users who are not currently members
+- `discord_unban_member`: Lift a ban
+- `discord_timeout_member`: Time a member out for up to 28 days; a duration of 0 clears an active timeout
+
+Each of these refuses up front when the target outranks the bot, rather than failing with a bare
+`50013 Missing Permissions`.
 
 ## Development
 

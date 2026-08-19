@@ -49,6 +49,13 @@ import {
   removeRoleHandler,
   listMembersHandler,
   getMemberHandler,
+  searchMembersHandler,
+  listRoleMembersHandler,
+  getChannelPermissionsHandler,
+  kickMemberHandler,
+  banMemberHandler,
+  unbanMemberHandler,
+  timeoutMemberHandler,
   listServersHandler,
   searchMessagesHandler
 } from './tools/tools.js';
@@ -293,6 +300,34 @@ export class DiscordMCPServer {
 
           case "discord_remove_channel_permissions":
             toolResponse = await removeChannelPermissionsHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_get_channel_permissions":
+            toolResponse = await getChannelPermissionsHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_search_members":
+            toolResponse = await searchMembersHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_list_role_members":
+            toolResponse = await listRoleMembersHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_kick_member":
+            toolResponse = await kickMemberHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_ban_member":
+            toolResponse = await banMemberHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_unban_member":
+            toolResponse = await unbanMemberHandler(args, this.toolContext);
+            return toolResponse;
+
+          case "discord_timeout_member":
+            toolResponse = await timeoutMemberHandler(args, this.toolContext);
             return toolResponse;
 
           default:

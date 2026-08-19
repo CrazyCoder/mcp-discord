@@ -25,8 +25,15 @@ import {
   deleteCategoryHandler,
   createVoiceChannelHandler,
   setChannelPermissionsHandler,
-  removeChannelPermissionsHandler
+  removeChannelPermissionsHandler,
+  getChannelPermissionsHandler
 } from './channel.js';
+import {
+  kickMemberHandler,
+  banMemberHandler,
+  unbanMemberHandler,
+  timeoutMemberHandler
+} from './moderation.js';
 import {
   getServerInfoHandler,
   listServersHandler,
@@ -53,7 +60,9 @@ import {
   assignRoleHandler,
   removeRoleHandler,
   listMembersHandler,
-  getMemberHandler
+  getMemberHandler,
+  searchMembersHandler,
+  listRoleMembersHandler
 } from './roles.js';
 
 // Export tool handlers
@@ -91,6 +100,11 @@ export {
   createVoiceChannelHandler,
   setChannelPermissionsHandler,
   removeChannelPermissionsHandler,
+  getChannelPermissionsHandler,
+  kickMemberHandler,
+  banMemberHandler,
+  unbanMemberHandler,
+  timeoutMemberHandler,
   listRolesHandler,
   createRoleHandler,
   editRoleHandler,
@@ -99,6 +113,8 @@ export {
   removeRoleHandler,
   listMembersHandler,
   getMemberHandler,
+  searchMembersHandler,
+  listRoleMembersHandler,
   listServersHandler,
   searchMessagesHandler
 };

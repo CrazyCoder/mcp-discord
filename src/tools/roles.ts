@@ -8,7 +8,9 @@ import {
   AssignRoleSchema,
   RemoveRoleSchema,
   ListMembersSchema,
-  GetMemberSchema
+  GetMemberSchema,
+  SearchMembersSchema,
+  ListRoleMembersSchema
 } from "../schemas.js";
 import { handleDiscordError } from "../errorHandler.js";
 
@@ -302,6 +304,87 @@ export async function getMemberHandler(
       content: [{
         type: "text",
         text: JSON.stringify(formatted, null, 2)
+      }]
+    };
+  } catch (error) {
+    return handleDiscordError(error);
+  }
+}
+
+export async function searchMembersHandler(
+  args: unknown,
+  context: ToolContext
+): Promise<ToolResponse> {
+  const { guildId, query, limit } = SearchMembersSchema.parse(args);
+  try {
+    if (!context.client.isReady()) {
+      return {
+        content: [{ type: "text", text: "Discord client not logged in." }],
+        isError: true
+      };
+    }
+    const guild = await context.client.guilds.fetch(guildId);
+    const members = await guild.members.search({ query, limit });
+    const formatted = members.map(member => ({
+      id: member.id,
+      username: member.user.username,
+      displayName: member.displayName,
+      bot: member.user.bot,
+      roles: member.roles.cache
+        .filter(r => r.name !== "@everyone")
+        .map(r => ({ id: r.id, name: r.name })),
+      joinedAt: member.joinedAt
+    }));
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({ guildId, query, matchCount: formatted.length, members: formatted }, null, 2)
+      }]
+    };
+  } catch (error) {
+    return handleDiscordError(error);
+  }
+}
+
+export async function listRoleMembersHandler(
+  args: unknown,
+  context: ToolContext
+): Promise<ToolResponse> {
+  const { guildId, roleId } = ListRoleMembersSchema.parse(args);
+  try {
+    if (!context.client.isReady()) {
+      return {
+        content: [{ type: "text", text: "Discord client not logged in." }],
+        isError: true
+      };
+    }
+    const guild = await context.client.guilds.fetch(guildId);
+    const role = await guild.roles.fetch(roleId);
+    if (!role) {
+      return {
+        content: [{ type: "text", text: `Cannot find role with ID: ${roleId}` }],
+        isError: true
+      };
+    }
+    // role.members reads the member cache, which is empty until the full member
+    // list is fetched -- without this the result is silently wrong (zero members).
+    await guild.members.fetch();
+    const formatted = role.members.map(member => ({
+      id: member.id,
+      username: member.user.username,
+      displayName: member.displayName,
+      bot: member.user.bot,
+      joinedAt: member.joinedAt
+    }));
+    return {
+      content: [{
+        type: "text",
+        text: JSON.stringify({
+          guildId,
+          role: { id: role.id, name: role.name, position: role.position },
+          memberCount: formatted.length,
+          members: formatted
+        }, null, 2)
       }]
     };
   } catch (error) {
