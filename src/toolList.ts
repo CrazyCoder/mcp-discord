@@ -458,7 +458,7 @@ export const toolList = [
   },
   {
     name: "discord_list_roles",
-    description: "Lists all roles in a Discord server with their properties, including each role's permission flag names and raw bitfield",
+    description: "Lists all roles in a Discord server with their properties, including each role's permission flag names and raw bitfield, plus unnamedPermissionBits on any role holding a permission bit discord.js cannot name",
     inputSchema: {
       type: "object",
       properties: {

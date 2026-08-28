@@ -38,8 +38,9 @@ A Discord MCP (Model Context Protocol) server that enables AI assistants to inte
 > - **24 tools advertised no description over HTTP**, because most zod schemas carry none. Registration
 >   now uses the same `toolList` text stdio serves.
 > - **`discord_list_roles` returned no permission data**, so the only way to see what a role held was
->   to call the Discord API directly. It now returns `permissions` (flag names), `permissionsRaw`
->   (the bitfield) and `unnamedPermissionBits`.
+>   to call the Discord API directly. It now returns `permissions` (flag names) and
+>   `permissionsRaw` (the bitfield), plus `unnamedPermissionBits` on the roles that actually hold
+>   a bit discord.js cannot name.
 > - **Unknown permission names were skipped silently.** `discord_create_role` and `discord_edit_role`
 >   replace the whole permission set, so a misspelled flag reported success while dropping that
 >   permission. They now fail and name the offenders.
@@ -142,12 +143,20 @@ MCP-Discord provides the following Discord-related functionalities:
 
 ### Installing this fork
 
-This fork is not published to npm. Install it straight from GitHub — the `prepare` script compiles
-TypeScript during install, so the package is ready to run:
+This fork is not published to npm. Install it straight from GitHub; the `prepare` script compiles
+TypeScript during install:
 
 ```bash
 npm install github:CrazyCoder/mcp-discord
 ```
+
+Two common configurations need a flag:
+
+- **npm 12 refuses git sources by default** (`allow-git=none`), and a `github:` spec is one.
+  Add `--allow-git=all`.
+- **`ignore-scripts=true` skips `prepare`**, so the package lands without `build/`. That surfaces
+  later as a missing `build/index.js` rather than as an install error. Add `--ignore-scripts=false`
+  for this one install, or clone and build.
 
 Or clone and build it, which is what you want if you intend to modify it:
 
