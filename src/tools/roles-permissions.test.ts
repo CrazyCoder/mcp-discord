@@ -120,6 +120,22 @@ describe('unknown permission names are rejected, not dropped', () => {
 });
 
 describe('editRoleHandler preserves unnameable bits', () => {
+  it('sends exactly the named bits when the role holds none', async () => {
+    const role = makeRole({
+      permissions: new PermissionsBitField(PermissionsBitField.Flags.ViewChannel)
+    });
+    const guild = { roles: { fetch: jest.fn().mockResolvedValue(role) } };
+
+    await editRoleHandler(
+      { guildId: GUILD, roleId: ROLE, permissions: ['ViewChannel', 'SendMessages'] },
+      makeContext(guild)
+    );
+
+    expect(role.edit.mock.calls[0][0].permissions).toBe(
+      PermissionsBitField.Flags.ViewChannel | PermissionsBitField.Flags.SendMessages
+    );
+  });
+
   it('keeps a bit discord.js cannot name when replacing the permission set', async () => {
     const role = makeRole({
       permissions: new PermissionsBitField(PermissionsBitField.Flags.ViewChannel | UNNAMED_BIT)

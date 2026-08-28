@@ -37,13 +37,23 @@ A Discord MCP (Model Context Protocol) server that enables AI assistants to inte
 >   member tool would have failed there.
 > - **24 tools advertised no description over HTTP**, because most zod schemas carry none. Registration
 >   now uses the same `toolList` text stdio serves.
+> - **`discord_list_roles` returned no permission data**, so the only way to see what a role held was
+>   to call the Discord API directly. It now returns `permissions` (flag names), `permissionsRaw`
+>   (the bitfield) and `unnamedPermissionBits`.
+> - **Unknown permission names were skipped silently.** `discord_create_role` and `discord_edit_role`
+>   replace the whole permission set, so a misspelled flag reported success while dropping that
+>   permission. They now fail and name the offenders.
+> - **`discord_edit_role` discarded permission bits discord.js cannot name.** Discord assigns bits
+>   ahead of the library — bit 47 is live on real guilds — and rebuilding the set from names alone
+>   dropped them. The edit now carries them across.
 >
 > **Cleanup**
 >
 > - Removed unreachable `if (!member)` branches after `guild.members.fetch()`, which rejects on an
 >   unknown ID rather than resolving null.
-> - Removed a dead `overwrite` object in `setChannelPermissionsHandler` and the `resolvePermissions()`
->   helper that existed only to populate it.
+> - Removed a dead `overwrite` object in `setChannelPermissionsHandler` and the private
+>   `resolvePermissions()` helper in `channel.ts` that existed only to populate it. The
+>   same-named helper in `roles.ts` is unrelated and still in use.
 > - Replaced 42 copies of the not-logged-in response with a single helper, and the 50-case dispatch
 >   switch with a registry lookup. Tests assert the registry and the advertised tool list cannot drift
 >   apart, and that every registered schema yields a usable parameter shape.
@@ -355,9 +365,9 @@ Important notes:
 
 ### Role Management
 
-- `discord_list_roles`: List all roles in a server
+- `discord_list_roles`: List all roles in a server, each with its permission flag names and raw bitfield
 - `discord_create_role`: Create a role with color, hoist, mentionable, and permission options
-- `discord_edit_role`: Edit an existing role
+- `discord_edit_role`: Edit an existing role. `permissions` replaces the whole set, so send every permission the role should keep
 - `discord_delete_role`: Delete a role
 - `discord_assign_role`: Assign a role to a member
 - `discord_remove_role`: Remove a role from a member
