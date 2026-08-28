@@ -58,7 +58,8 @@ A Discord MCP (Model Context Protocol) server that enables AI assistants to inte
 > - Replaced 42 copies of the not-logged-in response with a single helper, and the 50-case dispatch
 >   switch with a registry lookup. Tests assert the registry and the advertised tool list cannot drift
 >   apart, and that every registered schema yields a usable parameter shape.
-> - Added a `prepare` script so `npm install github:CrazyCoder/mcp-discord` produces a built package.
+> - Added a `prepare` script so `npm install github:CrazyCoder/mcp-discord` produces a built
+>   package, where the installer runs lifecycle scripts — see [Installation](#installing-this-fork).
 >
 > Upstream fixes are merged in by rebasing onto `upstream/main`.
 
@@ -116,28 +117,32 @@ MCP-Discord provides the following Discord-related functionalities:
   - Administrator (Recommended for quick setup and full functionality)
 
   #### Or, select only the required permissions:
+  - View Channel
+  - Read Message History
   - Send Messages
-  - Create Public Threads
   - Send Messages in Threads
+  - Create Public Threads
+  - Add Reactions
   - Manage Messages
   - Manage Threads
   - Manage Channels
   - Manage Webhooks
   - Manage Roles
-  - Add Reactions
-  - View Channel
+  - Kick Members
+  - Ban Members
+  - Timeout Members (`ModerateMembers`)
 
 - Add your Discord bot to your server
   - To add your Discord bot to your server, use one of the following invite links (replace `INSERT_CLIENT_ID_HERE` with your bot's client ID):
     - **Administrator (full access):**
         https://discord.com/oauth2/authorize?client_id=INSERT_CLIENT_ID_HERE&scope=bot&permissions=8
     - **Custom permissions (minimum required):**
-        https://discord.com/oauth2/authorize?client_id=INSERT_CLIENT_ID_HERE&scope=bot&permissions=52076489808
+        https://discord.com/oauth2/authorize?client_id=INSERT_CLIENT_ID_HERE&scope=bot&permissions=1426734525526
 
 > **Note:**  
 > According to Discord's security model, a bot can only access information from servers it has been explicitly added to.  
 > If you want to use this MCP server to access a specific Discord server, you must add the bot to that server first.  
-> Use the invite link below to add the bot to your target server.
+> Use one of the invite links above to add the bot to your target server.
 
 ## Installation
 
