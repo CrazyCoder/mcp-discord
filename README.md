@@ -68,8 +68,8 @@ MCP-Discord provides the following Discord-related functionalities:
 - Login to Discord bot
 - List servers the bot is a member of
 - Get server information
-- List members and inspect member details
-- List, create, edit, delete, assign, and remove roles
+- List members, search them by name, and inspect member details
+- List, create, edit, delete, assign, and remove roles, and read the permissions each one carries
 - Search messages in a server
 - Read, edit, and delete channel messages
 - Send messages to specified channels
@@ -77,7 +77,8 @@ MCP-Discord provides the following Discord-related functionalities:
 - Create, update, delete, and reply to forum posts
 - List forum threads and manage forum tags
 - Create, edit, and delete text, forum, voice channels, and categories
-- Set and remove channel permission overrides
+- Read, set, and remove channel permission overrides
+- Moderate: kick, ban, unban, and time members out
 - Add/remove message reactions
 - Create/edit/delete/use webhooks
 
@@ -86,6 +87,7 @@ MCP-Discord provides the following Discord-related functionalities:
 - [Prerequisites](#prerequisites)
 - [Installation](#installation)
 - [Configuration](#configuration)
+- [Usage with Claude/Cursor](#usage-with-claudecursor)
 - [Tools Documentation](#tools-documentation)
   - [Basic Functions](#basic-functions)
   - [Channel Management](#channel-management)
@@ -354,6 +356,7 @@ Important notes:
 - `discord_add_reaction`: Add a reaction to a message
 - `discord_add_multiple_reactions`: Add multiple reactions to a message
 - `discord_remove_reaction`: Remove a reaction from a message
+- `discord_get_reaction_users`: List the users who reacted to a message with a given emoji, up to 100 per call
 - `discord_delete_message`: Delete a specific message from a channel
 
 ### Webhook Management

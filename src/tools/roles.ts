@@ -29,8 +29,8 @@ function formatMember(member: GuildMember) {
   };
 }
 
-// Every permission bit this discord.js can name. Discord assigns bits beyond these, and a
-// guild can already hold one (bit 47 is live on real guilds), so they need preserving.
+// Every permission bit this discord.js can name. Discord assigns bits beyond these — bit 47 is
+// live on guilds today — so a permission set rebuilt from names alone silently loses them.
 const NAMED_PERMISSION_BITS = Object.values(PermissionsBitField.Flags)
   .reduce<bigint>((all, flag) => all | flag, BigInt(0));
 
