@@ -29,14 +29,34 @@ function formatMember(member: GuildMember) {
   };
 }
 
-// Helper to resolve permission strings to bitfield
+// Every permission bit this discord.js can name. Discord assigns bits beyond these, and a
+// guild can already hold one (bit 47 is live on real guilds), so they need preserving.
+const NAMED_PERMISSION_BITS = Object.values(PermissionsBitField.Flags)
+  .reduce<bigint>((all, flag) => all | flag, BigInt(0));
+
+// Bits set on a role that no name in this discord.js can express.
+function unnameableBits(bits: bigint): bigint {
+  return bits & ~NAMED_PERMISSION_BITS;
+}
+
+// Helper to resolve permission strings to bitfield. Rejects names it does not know: a role
+// edit replaces the whole permission set, so a silently skipped typo removes a permission.
 function resolvePermissions(perms: string[]): bigint {
   let bits = BigInt(0);
+  const unknown: string[] = [];
   for (const perm of perms) {
     const flag = PermissionsBitField.Flags[perm as keyof typeof PermissionsBitField.Flags];
-    if (flag !== undefined) {
+    if (flag === undefined) {
+      unknown.push(perm);
+    } else {
       bits |= flag;
     }
+  }
+  if (unknown.length > 0) {
+    throw new Error(
+      `Unknown permission flag(s): ${unknown.join(", ")}. ` +
+      `Names are discord.js PascalCase, e.g. ManageRoles, ManageThreads, PinMessages.`
+    );
   }
   return bits;
 }
@@ -52,16 +72,22 @@ export async function listRolesHandler(
     const roles = await guild.roles.fetch();
     const formatted = roles
       .sort((a, b) => b.position - a.position)
-      .map(role => ({
-        id: role.id,
-        name: role.name,
-        color: role.hexColor,
-        position: role.position,
-        hoist: role.hoist,
-        mentionable: role.mentionable,
-        managed: role.managed,
-        memberCount: role.members.size
-      }));
+      .map(role => {
+        const unnamed = unnameableBits(role.permissions.bitfield);
+        return {
+          id: role.id,
+          name: role.name,
+          color: role.hexColor,
+          position: role.position,
+          hoist: role.hoist,
+          mentionable: role.mentionable,
+          managed: role.managed,
+          memberCount: role.members.size,
+          permissions: role.permissions.toArray(),
+          permissionsRaw: role.permissions.bitfield.toString(),
+          ...(unnamed !== BigInt(0) ? { unnamedPermissionBits: unnamed.toString() } : {})
+        };
+      });
     return {
       content: [{
         type: "text",
@@ -119,7 +145,11 @@ export async function editRoleHandler(
     if (color) update.color = color;
     if (typeof hoist === "boolean") update.hoist = hoist;
     if (typeof mentionable === "boolean") update.mentionable = mentionable;
-    if (permissions) update.permissions = resolvePermissions(permissions);
+    // A role edit replaces the whole set, so carry over any bit this discord.js cannot name.
+    if (permissions) {
+      update.permissions =
+        resolvePermissions(permissions) | unnameableBits(role.permissions.bitfield);
+    }
     if (typeof position === "number") update.position = position;
     if (reason) update.reason = reason;
     await role.edit(update);

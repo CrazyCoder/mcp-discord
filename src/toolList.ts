@@ -458,7 +458,7 @@ export const toolList = [
   },
   {
     name: "discord_list_roles",
-    description: "Lists all roles in a Discord server with their properties",
+    description: "Lists all roles in a Discord server with their properties, including each role's permission flag names and raw bitfield",
     inputSchema: {
       type: "object",
       properties: {
@@ -478,7 +478,7 @@ export const toolList = [
         color: { type: "string", description: "Hex color string (e.g. '#FF0000') or color name" },
         hoist: { type: "boolean", description: "Whether the role should be displayed separately in the sidebar" },
         mentionable: { type: "boolean", description: "Whether the role can be mentioned by anyone" },
-        permissions: { type: "array", items: { type: "string" }, description: "Array of permission flag names (e.g. ['SendMessages', 'ViewChannel'])" },
+        permissions: { type: "array", items: { type: "string" }, description: "Array of permission flag names (e.g. ['SendMessages', 'ViewChannel']). Unknown names are rejected" },
         reason: { type: "string" }
       },
       required: ["guildId", "name"]
@@ -496,7 +496,7 @@ export const toolList = [
         color: { type: "string", description: "Hex color string (e.g. '#FF0000') or color name" },
         hoist: { type: "boolean" },
         mentionable: { type: "boolean" },
-        permissions: { type: "array", items: { type: "string" }, description: "Array of permission flag names" },
+        permissions: { type: "array", items: { type: "string" }, description: "Array of permission flag names. REPLACES the whole set, so send every permission the role should keep. Unknown names are rejected" },
         position: { type: "number", description: "New position in the role hierarchy" },
         reason: { type: "string" }
       },
